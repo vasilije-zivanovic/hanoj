@@ -119,17 +119,39 @@ public static class Rendering
 
 internal static class Program
 {
+    static Dictionary<KeyboardKey,int> brojevi = new Dictionary<KeyboardKey, int>()
+        {
+            {KeyboardKey.Two,2},
+            {KeyboardKey.Three,3},
+            {KeyboardKey.Four,4},
+            {KeyboardKey.Five,5},
+            {KeyboardKey.Six,6},
+            {KeyboardKey.Seven,7},
+            {KeyboardKey.Eight,8},
+            {KeyboardKey.Nine,9}
+        };
     [System.STAThread]
     public static void Main()
     {
         Raylib.InitWindow(Rendering.VELICINA_EKRANA.x, Rendering.VELICINA_EKRANA.y, "Hanojske kule");
-        int brojDiska = 4;
 
+        int brojDiska = 4;
         Igra igra = new Igra(brojDiska);
 
         while (!Raylib.WindowShouldClose())
         {
-            // provera da li je kliknuta kula
+            // da li je pretisnut broj
+            foreach (var broj in brojevi)
+            {
+                if (Raylib.IsKeyPressed(broj.Key))
+                {
+                    brojDiska = broj.Value;
+                    igra = new Igra(brojDiska);
+                    break;
+                }
+            }
+
+            // da li je kliknuta neka kula
             if (Raylib.IsMouseButtonPressed(MouseButton.Left))
             {
                 if (igra.pobeda) {igra = new Igra(brojDiska);}
