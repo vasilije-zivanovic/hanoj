@@ -8,8 +8,10 @@ public class Igra
     public Kula? zadnjaKula;
     public int potez;
     public List<Kula> kule = new List<Kula>();
-    private int brojDiska;
     public bool pobeda;
+
+    private int brojDiska;
+    
     public Igra(int k)
     {
         brojDiska = k;
