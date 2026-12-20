@@ -1,6 +1,12 @@
 ﻿using Raylib_cs;
 
-namespace HelloWorld;
+namespace Hanoj;
+
+public struct Koordinati
+{
+    int x;
+    int y;
+}
 
 internal static class Program
 {
