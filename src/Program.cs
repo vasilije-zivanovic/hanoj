@@ -12,11 +12,14 @@ public struct Koordinati
 public class Igra
 {
     public Disk? IzabranDisk;
+    public Kula? zadnjaKula;
     public int potez;
     public List<Kula> kule = new List<Kula>();
-    int pobeda;
+    private int brojDiska;
+    public bool pobeda;
     public Igra(int k)
     {
+        brojDiska = k;
         kule.Add(new Kula(new Koordinati{x=150,y=220},this));
         kule.Add(new Kula(new Koordinati{x=Rendering.VELICINA_EKRANA.x/2,y=220}, this));
         kule.Add(new Kula(new Koordinati{x=Rendering.VELICINA_EKRANA.x-150,y=220}, this));
@@ -25,6 +28,18 @@ public class Igra
         {
             kule[0].DodajDisk(new Disk(k-i));
         }
+    }
+
+    public bool ProveriPobedu()
+    {
+        int i = 0;
+        foreach (Kula kula in kule)
+        {
+            if (i==0) { i++; continue; }
+            if (kula.Diskovi.Count == brojDiska) {return true;}
+            i++;
+        }
+        return false;
     }
 }   
 
@@ -83,11 +98,19 @@ public static class Rendering
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Color.White);
 
-        Raylib.DrawText($"potez: {igra.potez}", 12, 12, 20, Color.Black);
-        if (igra.IzabranDisk is not null) CrtajDisk(igra.IzabranDisk,new Koordinati{x=Rendering.VELICINA_EKRANA.x/2,y=30},0);
-        foreach (Kula kula in igra.kule)
+        if (igra.pobeda) 
         {
-            CrtajKulu(kula);
+            Raylib.DrawText("pobeda",VELICINA_EKRANA.x/2-200,VELICINA_EKRANA.y/2-60,60,Color.Green);
+            Raylib.DrawText($"u {igra.potez} poteza",VELICINA_EKRANA.x/2-200,VELICINA_EKRANA.y/2+65,30,Color.Black);
+        } 
+        else
+        {
+            Raylib.DrawText($"potez: {igra.potez}", 12, 12, 20, Color.Black);
+            if (igra.IzabranDisk is not null) CrtajDisk(igra.IzabranDisk,new Koordinati{x=Rendering.VELICINA_EKRANA.x/2,y=30},0);
+            foreach (Kula kula in igra.kule)
+            {
+                CrtajKulu(kula);
+            }
         }
 
         Raylib.EndDrawing();
@@ -100,13 +123,16 @@ internal static class Program
     public static void Main()
     {
         Raylib.InitWindow(Rendering.VELICINA_EKRANA.x, Rendering.VELICINA_EKRANA.y, "Hanojske kule");
-        Igra igra = new Igra(4);
+        int brojDiska = 4;
+
+        Igra igra = new Igra(brojDiska);
 
         while (!Raylib.WindowShouldClose())
         {
             // provera da li je kliknuta kula
             if (Raylib.IsMouseButtonPressed(MouseButton.Left))
             {
+                if (igra.pobeda) {igra = new Igra(brojDiska);}
                 foreach (Kula kula in igra.kule)
                 {
                     if (Raylib.CheckCollisionPointRec(Raylib.GetMousePosition(),kula.povrsina))
@@ -118,11 +144,14 @@ internal static class Program
                         {
                             if (kula.DodajDisk(igra.IzabranDisk)) igra.IzabranDisk = null;
                         }
+                        igra.zadnjaKula = kula;
                         
                         break;
                     }
                 }    
             }
+
+            igra.pobeda = igra.ProveriPobedu();
 
             Rendering.Frame(igra);
         }

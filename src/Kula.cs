@@ -55,9 +55,10 @@ public class Kula
         return true;
     }
 
-    public Disk UzmiDisk()
+    public Disk? UzmiDisk()
     {
-        igra.potez++;
+        if (Diskovi.Count < 1) return null;
+        if (igra.zadnjaKula != this) igra.potez++;
         return Diskovi.Pop();
     }
 }
