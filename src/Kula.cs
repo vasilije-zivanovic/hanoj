@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Raylib_cs;
 
 namespace Hanoj;
@@ -58,7 +57,7 @@ public class Kula
 
     public Disk UzmiDisk()
     {
-        // proveri da li vec ima disk u buducnosti
+        igra.potez++;
         return Diskovi.Pop();
     }
 }

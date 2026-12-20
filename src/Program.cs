@@ -14,7 +14,19 @@ public class Igra
     public Disk? IzabranDisk;
     public int potez;
     public List<Kula> kule = new List<Kula>();
-}
+    int pobeda;
+    public Igra(int k)
+    {
+        kule.Add(new Kula(new Koordinati{x=150,y=220},this));
+        kule.Add(new Kula(new Koordinati{x=Rendering.VELICINA_EKRANA.x/2,y=220}, this));
+        kule.Add(new Kula(new Koordinati{x=Rendering.VELICINA_EKRANA.x-150,y=220}, this));
+
+        for (int i = 0; i < k; i++)
+        {
+            kule[0].DodajDisk(new Disk(k-i));
+        }
+    }
+}   
 
 public static class Rendering
 {
@@ -44,7 +56,7 @@ public static class Rendering
     static void CrtajDisk(Disk disk,Koordinati start,int broj)
     {
         Koordinati pos = start;
-        pos.y += broj * (DEBLJINA_DISKA + RASTOJANJE_DISKA);
+        pos.y -= broj * (DEBLJINA_DISKA + RASTOJANJE_DISKA);
 
         Koordinati velicina = new Koordinati{x = disk.Velicina*50,y=DEBLJINA_DISKA};
         Kvadrat(pos,velicina,disk.boja);
@@ -53,13 +65,13 @@ public static class Rendering
     static void CrtajKulu(Kula kula)
     {
         Kvadrat(kula.pos,VELICINA_KULE,Color.Black);
-        Raylib.DrawRectangle((int)kula.povrsina.X,(int)kula.povrsina.Y,(int)kula.povrsina.Width,(int)kula.povrsina.Height,Color.DarkPurple);
+        //Raylib.DrawRectangle((int)kula.povrsina.X,(int)kula.povrsina.Y,(int)kula.povrsina.Width,(int)kula.povrsina.Height,Color.DarkPurple);
 
         Koordinati start = kula.pos;
-        start.y += VELICINA_KULE.y/4;
+        start.y += VELICINA_KULE.y/2;
 
         int i = 0;
-        foreach (Disk disk in kula.Diskovi)
+        foreach (Disk disk in kula.Diskovi.Reverse())
         {
             CrtajDisk(disk,start,i);
             i++;
@@ -71,7 +83,7 @@ public static class Rendering
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Color.White);
 
-        Raylib.DrawText("Hello world!", 12, 12, 20, Color.Black);
+        Raylib.DrawText($"potez: {igra.potez}", 12, 12, 20, Color.Black);
         if (igra.IzabranDisk is not null) CrtajDisk(igra.IzabranDisk,new Koordinati{x=Rendering.VELICINA_EKRANA.x/2,y=30},0);
         foreach (Kula kula in igra.kule)
         {
@@ -88,18 +100,7 @@ internal static class Program
     public static void Main()
     {
         Raylib.InitWindow(Rendering.VELICINA_EKRANA.x, Rendering.VELICINA_EKRANA.y, "Hanojske kule");
-        Igra igra = new Igra();
-
-        Kula test = new Kula(new Koordinati{x=150,y=220},igra);
-        
-        test.DodajDisk(new Disk(3));
-        test.DodajDisk(new Disk(2));
-        test.DodajDisk(new Disk(1));
-
-        igra.kule.Add(test);
-        igra.kule.Add(new Kula(new Koordinati{x=Rendering.VELICINA_EKRANA.x/2,y=220}, igra));
-        igra.kule.Add(new Kula(new Koordinati{x=Rendering.VELICINA_EKRANA.x-150,y=220}, igra));
-        igra.IzabranDisk = new Disk(4);
+        Igra igra = new Igra(4);
 
         while (!Raylib.WindowShouldClose())
         {
@@ -110,7 +111,14 @@ internal static class Program
                 {
                     if (Raylib.CheckCollisionPointRec(Raylib.GetMousePosition(),kula.povrsina))
                     {
-                        igra.IzabranDisk = kula.UzmiDisk();
+                        if (igra.IzabranDisk is null)
+                        {
+                            igra.IzabranDisk = kula.UzmiDisk();
+                        } else
+                        {
+                            if (kula.DodajDisk(igra.IzabranDisk)) igra.IzabranDisk = null;
+                        }
+                        
                         break;
                     }
                 }    
