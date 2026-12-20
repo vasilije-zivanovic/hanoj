@@ -1,14 +1,24 @@
+using System.Runtime.InteropServices;
+using Raylib_cs;
+
 namespace Hanoj;
 
 public class Disk
 {
-    int Velicina {get;}
-    public Kula Kula;
+    public int Velicina {get;}
+    public Kula? Kula;
+    public Color boja;
 
     public Disk(int v, Kula k)
     {
         Velicina = v;
         Kula = k;
+    }
+
+    public Disk(int v)
+    {
+        Velicina = v;
+        boja = Rendering.RandBoja();
     }
 
     public static bool operator >(Disk jedan, Disk dva)=>jedan.Velicina>dva.Velicina;
@@ -23,21 +33,30 @@ public class Disk
 public class Kula
 {
     public Stack<Disk> Diskovi = new Stack<Disk>();
-    Koordinati pos {get;}
+    public Koordinati pos {get;}
+    public Rectangle povrsina;
+    private Igra igra;
 
-    public Kula(Koordinati p)
+    public Kula(Koordinati p, Igra i)
     {
-        pos = p;
+        pos = p; igra = i;
+
+        int pov_startX = p.x-Rendering.VELICINA_KULE.x/2-100;
+        int pov_krajX = Rendering.VELICINA_KULE.x+200;
+        Rectangle pov = new Rectangle(pov_startX,p.y-Rendering.VELICINA_KULE.y/2,pov_krajX,Rendering.VELICINA_KULE.y);
+        povrsina = pov;
     }
 
     public bool DodajDisk(Disk disk)
     {
-        if (disk > Diskovi.Peek()) return false;
+        if (Diskovi.Count > 0 && disk > Diskovi.Peek()) return false;
+
+        disk.Kula = this;
         Diskovi.Push(disk);
         return true;
     }
 
-    public Disk UzmiDisk(Disk disk)
+    public Disk UzmiDisk()
     {
         // proveri da li vec ima disk u buducnosti
         return Diskovi.Pop();
